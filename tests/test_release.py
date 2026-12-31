@@ -26,6 +26,9 @@ class FakeCloud:
 
     def describe_model_package(self, ModelPackageName):
         version = int(ModelPackageName.rsplit("/", 1)[1])
+        if version not in self.status:
+            raise ClientError({"Error": {"Code": "ValidationException", "Message": "ModelPackage does not exist"}},
+                              "DescribeModelPackage")
         return {"ModelPackageArn": ModelPackageName, "ModelPackageVersion": version,
                 "ModelApprovalStatus": self.status[version], "CustomerMetadataProperties": {"Release": f"v{version}"},
                 "InferenceSpecification": {"Containers": [{"Image": self.image}]}}
@@ -76,6 +79,12 @@ def test_an_approved_version_goes_live(release):
 def test_a_version_nobody_approved_never_reaches_the_endpoint(release, version):
     cloud, stopped = release(version, live=1)
     assert "only approved versions" in str(stopped)
+    assert (cloud.live, cloud.history) == (1, [])
+
+
+def test_a_version_that_does_not_exist_is_refused_clearly(release):
+    cloud, stopped = release(9, live=1)
+    assert "version 9 is not in the registry" in str(stopped)
     assert (cloud.live, cloud.history) == (1, [])
 
 

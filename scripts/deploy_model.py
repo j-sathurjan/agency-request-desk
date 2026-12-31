@@ -32,7 +32,12 @@ MINIMUM_CORRECT = 9
 
 def approved_release(arn):
     """Refuse anything that a person has not approved, before touching the live endpoint."""
-    package = aws("sagemaker").describe_model_package(ModelPackageName=arn)
+    try:
+        package = aws("sagemaker").describe_model_package(ModelPackageName=arn)
+    except ClientError as error:
+        if "does not exist" in str(error):
+            raise SystemExit(f"Release blocked: version {arn.rsplit('/', 1)[1]} is not in the registry") from None
+        raise
     version, release, status = package["ModelPackageVersion"], release_of(package), package["ModelApprovalStatus"]
     say(f"Version {version} ({release}) is {status}")
     problem = None
