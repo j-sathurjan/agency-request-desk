@@ -139,6 +139,18 @@ def test_a_release_name_cannot_be_used_twice(monkeypatch, capsys):
     assert "already registered" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("last_step, expected", [
+    ({"StepName": "RegisterModel", "StepStatus": "Succeeded", "Metadata": {"RegisterModel": {"Arn": ARN.format(3)}}},
+     "Registered as version 3"),
+    ({"StepName": "RejectModel", "StepStatus": "Failed", "FailureReason": "not met"}, "Rejected by the release gate"),
+    ({"StepName": "RegisterModel", "StepStatus": "Failed", "FailureReason": "not authorized"},
+     "The pipeline failed, so nothing was registered. RegisterModel: not authorized"),
+])
+def test_a_technical_fault_is_not_reported_as_a_rejected_model(last_step, expected):
+    steps = [{"StepName": "EvaluateModel", "StepStatus": "Succeeded"}, last_step]
+    assert build_model.outcome(steps).startswith(expected)
+
+
 def test_account_numbers_are_hidden_in_output(capsys):
     common.say(ARN.format(1))
     assert "123456789012" not in capsys.readouterr().out

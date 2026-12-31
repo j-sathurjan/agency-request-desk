@@ -95,6 +95,18 @@ def follow(sagemaker, execution):
         time.sleep(10)
 
 
+def outcome(steps):
+    """Say what happened to the model. A technical fault must not look like a rejected model."""
+    by_name = {step["StepName"]: step for step in steps}
+    if by_name.get("RegisterModel", {}).get("StepStatus") == "Succeeded":
+        version = by_name["RegisterModel"]["Metadata"]["RegisterModel"]["Arn"].rsplit("/", 1)[1]
+        return f"Registered as version {version}. It now waits for a person to approve it."
+    if "RejectModel" in by_name:
+        return "Rejected by the release gate. Nothing was registered."
+    faults = "; ".join(f"{step['StepName']}: {step['FailureReason']}" for step in steps if "FailureReason" in step)
+    return f"The pipeline failed, so nothing was registered. {faults}"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--release", required=True)
@@ -125,8 +137,7 @@ def main():
     say(f"Pipeline run {execution}")
     status, steps = follow(sagemaker, execution)
 
-    by_name = {step["StepName"]: step for step in steps}
-    if by_name.get("EvaluateModel", {}).get("StepStatus") != "Succeeded":
+    if not any(step["StepName"] == "EvaluateModel" and step["StepStatus"] == "Succeeded" for step in steps):
         for step in steps:
             say(f"{step['StepName']}: {step.get('FailureReason', step['StepStatus'])}")
         raise SystemExit("The run stopped before the model could be evaluated")
@@ -136,13 +147,8 @@ def main():
     say(f"\nRelease criteria for {args.release}")
     table = criteria_table(results)
 
-    if "RegisterModel" in by_name and status == "Succeeded":
-        package = by_name["RegisterModel"]["Metadata"]["RegisterModel"]["Arn"]
-        outcome = f"Registered as version {package.rsplit('/', 1)[1]}. It now waits for a person to approve it."
-    else:
-        outcome = "Rejected by the release gate. Nothing was registered."
-    say(f"\n{outcome}")
-    summary(f"## Model {args.release}\n\n{table}\n\n**{outcome}**")
+    say(f"\n{outcome(steps)}")
+    summary(f"## Model {args.release}\n\n{table}\n\n**{outcome(steps)}**")
     return 0 if status == "Succeeded" else 1
 
 

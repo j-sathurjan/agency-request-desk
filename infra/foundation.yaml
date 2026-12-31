@@ -138,9 +138,11 @@ Resources:
                   - sagemaker:StopProcessingJob
                   - sagemaker:AddTags
                 Resource: !Sub 'arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:processing-job/*'
+              # SageMaker asks to create the group on every registration, even though it already exists.
               - Effect: Allow
                 Action:
                   - sagemaker:CreateModelPackage
+                  - sagemaker:CreateModelPackageGroup
                   - sagemaker:DescribeModelPackage
                   - sagemaker:DescribeModelPackageGroup
                   - sagemaker:AddTags
