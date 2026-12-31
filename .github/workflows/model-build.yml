@@ -1,0 +1,45 @@
+# Trains, evaluates and registers a model. It cannot approve or deploy one.
+name: Build model
+
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: New release name, for example v2
+        required: true
+      max_sentences:
+        description: 0 uses all training sentences. 8 per team gives a weak model that the gate must stop.
+        default: '0'
+  push:
+    branches: [main]
+    paths: [ml/**, data/requests.csv, config/release_criteria.json, pipeline/definition.py]
+
+permissions:
+  contents: read
+  id-token: write   # sign in to AWS with a short-lived token instead of a stored key
+
+concurrency:
+  group: model-build
+
+jobs:
+  build:
+    name: Train, evaluate and register
+    if: vars.AWS_REGION != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: '3.13', cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739  # v6.3.3
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: ${{ secrets.BUILD_ROLE }}
+          mask-aws-account-id: true
+      - name: Run the SageMaker pipeline
+        env:
+          RELEASE: ${{ inputs.release || format('main-{0}', github.run_number) }}
+          MAX_SENTENCES: ${{ inputs.max_sentences || '0' }}
+        run: python scripts/build_model.py --release "$RELEASE" --max-sentences "$MAX_SENTENCES" --commit "$GITHUB_SHA"

@@ -1,0 +1,52 @@
+# Checks every change without touching AWS.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Tests and release gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: '3.13', cache: pip}
+      - run: pip install -r requirements.txt
+      - run: ruff check .
+      - run: cfn-lint --regions us-east-1 -- infra/*.yaml
+      - run: pytest -q
+
+      - name: A well-trained model passes the gate
+        run: |
+          python ml/train.py --release good --model-dir build/good
+          python ml/evaluate.py --model build/good/model.tar.gz --report build/good/evaluation.json > /dev/null
+          python pipeline/gate.py build/good/evaluation.json
+
+      - name: A weak model is stopped by the gate
+        run: |
+          python ml/train.py --release weak --max-sentences 8 --model-dir build/weak
+          python ml/evaluate.py --model build/weak/model.tar.gz --report build/weak/evaluation.json > /dev/null
+          if python pipeline/gate.py build/weak/evaluation.json; then
+            echo "::error::The gate let a weak model through"
+            exit 1
+          fi
+
+  containers:
+    name: Containers behave as in SageMaker
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with: {python-version: '3.13', cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python scripts/check_containers.py
