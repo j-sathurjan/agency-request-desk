@@ -1,0 +1,96 @@
+The invoice for {month} shows the wrong amount.
+We were charged twice for the {month} retainer.
+Please send a receipt for our payment of {amount}.
+When is the next payment due?
+We paid on {day} but still got a reminder.
+Please add our tax number to the invoice.
+Can we move to quarterly payments?
+The management fee is higher than the contract says.
+Please cancel our package from {month}.
+I need a quotation for adding {product} to our plan.
+Our finance team needs the statement of account.
+The purchase order number is missing on the bill.
+Is the ad spend included in your fee or billed separately?
+We want to upgrade to the bigger package.
+The bank details on the invoice are different from last time.
+Can we get a credit note for {month}?
+Please send the signed contract again.
+The discount we agreed is not on the invoice.
+Our card expired, how do we update the payment details?
+Who should the cheque be made out to?
+Please change the billing contact to our new accountant.
+We want to pause the retainer for two months.
+What is the notice period to end the agreement?
+The invoice is in dollars but we pay in rupees.
+The hosting renewal was billed but we moved to another provider.
+Please break down the hours behind this bill.
+We have not received the {month} invoice yet.
+The payment link you sent has expired.
+Please refund the design fee for the cancelled job.
+How much would five extra articles a month cost?
+The total does not match the estimate.
+Can the invoice be split between two branches?
+We need a pro forma before we can release funds.
+The late fee on our account is not fair.
+Please confirm you received {amount} from us.
+Our auditor is asking for all bills from last year.
+How much do we owe you at the moment?
+Please send all unpaid invoices to our accountant.
+The VAT on the last bill looks wrong.
+We never ordered the extra service on this invoice.
+Can we pay the balance in two parts?
+Our bank rejected the transfer, please check the account number.
+We need the invoice in the new company name.
+The bill includes a month when our service was paused.
+What does the standard package cost per month?
+We would like to renew the contract for another year.
+Please stop the automatic payment from our card.
+The receipt you sent is for a different company.
+Our director wants a cheaper plan.
+Can you send a price list of your services?
+The payment was taken on the wrong date.
+We are waiting for the refund you promised in {month}.
+Please send the invoice as a file, not as a link.
+Does the monthly fee include reporting?
+The invoice number appears twice in our records.
+We have to cut costs, can the fee be reduced?
+Please tell us when the {amount} payment is received.
+The contract says thirty days but the invoice says fourteen.
+Can you hold the {month} invoice until our budget is approved?
+We were billed for work that was never delivered.
+Our account was charged {amount} without notice.
+Please send a quote for a six month package.
+The finance department needs your bank letter.
+We paid too much in {month}, please adjust the next bill.
+The service agreement needs our new address.
+Can we switch from card payment to bank transfer?
+Why did the monthly charge go up?
+We need a copy of every receipt since {month}.
+The exchange rate used on the invoice is too high.
+The deposit was not deducted from the final bill.
+Please send the invoice to the {city} office.
+We want to end the contract, what are the steps?
+Is there a penalty for late payment?
+The approved budget is {amount}, please quote within that.
+Our accountant cannot match your payment reference.
+Are the setup costs a one time charge?
+The renewal price is not what we discussed.
+Please cancel the invoice and issue a new one.
+We need two signed copies of the agreement.
+The payment terms should be sixty days.
+Please confirm our account is fully paid.
+We were promised the first month free but got a bill.
+The tax invoice must show our registration number.
+Can you give a discount if we pay for the year?
+The reminder letter says {amount} but we owe less.
+Do you charge extra for work on weekends?
+Please correct the company name on the receipt.
+Our subscription should have ended in {month}.
+We want an itemised bill for the {event} work.
+The cheque was returned, how should we pay now?
+How many hours are left in our prepaid package?
+Please add a second person to receive the invoices.
+The bill arrived after the due date.
+The cost estimate is missing the tax.
+We need your tax clearance certificate for the audit.
+Can the retainer start from {day} instead?

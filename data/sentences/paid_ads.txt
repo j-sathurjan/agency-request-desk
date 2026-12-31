@@ -1,0 +1,96 @@
+Our {platform} campaign for {product} stopped spending {when}, can you check why?
+The cost per click on {platform} has doubled since {when}.
+Please pause all {platform} ads until we restock {product}.
+Google disapproved our ad for {product} and I do not know the reason.
+We want to raise the daily ad budget to {amount} for {event}.
+Impressions dropped to almost zero on the {platform} account.
+Can you launch a remarketing audience for people who viewed {product}?
+Conversions in the ads dashboard do not match the orders we received.
+The {platform} ad account was suspended this morning.
+Please add negative keywords, we are paying for clicks from job seekers.
+We need a lead generation campaign targeting {city} for {event}.
+Our cost per lead is too high, please review the targeting.
+The ad is still showing the old price of {product}.
+Yesterday's spend was {amount} and we got no leads at all.
+Can we test a lookalike audience on Instagram?
+Stop the boosted post, it is reaching the wrong country.
+Our bids seem too low, competitors are above us in the sponsored results.
+Please schedule the ads to run only in business hours.
+The conversion tag is not firing after checkout so the campaign shows no sales.
+Send me the performance of the {event} campaign, reach, clicks and leads.
+We agreed to spend {amount} but the campaign has already gone over it.
+Please switch the campaign objective from traffic to leads.
+The audience is too broad, narrow it to parents in {city}.
+Why is the frequency so high on the {platform} campaign?
+Duplicate the best performing ad set for {product}.
+Click through rate fell after the last change to the ads, please undo it.
+Our ads are shown next to competitor videos, can we exclude those placements?
+The shopping feed was rejected and products are missing from the ads.
+Please move half of the search budget to {platform}.
+The campaign was meant to start on {day} but it is still in review.
+The ad account says the payment method failed and all campaigns are off.
+The landing page behind the ad goes to an error page, stop the campaign for now.
+Who approved the new ad spend limit?
+We need call buttons added to the search ads.
+Too many spam leads are coming from the lead form ads.
+Get the {event} offer live as a sponsored story before {day}.
+We have a new offer and want to advertise it on {platform} from {day}.
+The ads are getting clicks but nobody is calling us.
+Please send a weekly report of ad spend and leads.
+Our {platform} ads are only reaching people outside {city}.
+The daily budget runs out before noon, can we spread it through the day?
+Can you lower the maximum bid for the search campaign?
+We want to stop advertising {product} and put the money behind {event}.
+The ad was rejected because of the text in the image.
+A competitor is bidding on our brand name in search ads.
+Please exclude existing customers from the campaign audience.
+How many leads did the {platform} campaign bring in {month}?
+The ads manager shows no results since {when}.
+Please set up conversion tracking for phone calls from the ads.
+We would like to run video ads for {product}.
+The retargeting ads keep following people who already bought.
+Our return on ad spend is falling every week.
+Can we try a small test campaign of {amount} on {platform}?
+The campaign is spending but the reach is very low.
+Please turn the ads back on, the stock has arrived.
+The lead form in the ad asks too many questions.
+We need ads in Tamil and Sinhala for {city}.
+Which of the two ad versions is performing better?
+Please increase bids on the keywords that bring sales.
+The sponsored post was approved but has no impressions.
+The campaign end date is wrong, it should run until {day}.
+Our ad account has been restricted for a policy reason.
+Please remove the word free from the ad headline, it was flagged.
+The cost of each conversion went up to {amount}.
+We want people who visited the site but did not buy to see an ad.
+The pixel is not recording purchases from the ads.
+Please target women aged 25 to 40 in {city}.
+Is it possible to pause the campaign on weekends?
+We are getting ad clicks from countries we do not ship to.
+The search ads show the wrong phone number.
+Please give our new marketing manager access to the ads account.
+How much of the {month} ad budget is left?
+The ad set is stuck in learning mode.
+Could you run a brand awareness campaign before {event}?
+The ad links to last year's offer.
+We want to compare spend on {platform} with last month.
+Most of the leads from {platform} are fake numbers.
+Please start the {event} ads two days early.
+The performance of the ads has dropped, what changed?
+The campaign is targeting the wrong age group.
+Can we get our ads to show at the top of the search page?
+Please do not spend more than {amount} a day on ads.
+The quality score of our ad keywords is poor.
+The video ad gets skipped after two seconds.
+We want to promote the {event} post with a paid boost.
+Only one of the five ads is being delivered.
+Please check why the ad clicks and website visits are so different.
+Our ads are not showing when I search for them.
+Can you add {city} to the campaign locations?
+We need more leads this month, what budget do you suggest?
+The app install campaign has a very high cost per install.
+Please report which keywords waste the most ad money.
+The automatic bidding has pushed the spend too high.
+Please put {amount} behind the best video for one week.
+We want our ads to appear when people search for {product}.
+The customer list we uploaded for the ad audience was not matched.

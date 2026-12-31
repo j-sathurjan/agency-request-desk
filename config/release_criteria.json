@@ -1,0 +1,25 @@
+{
+  "criteria": {
+    "test_rows": {
+      "minimum": 200,
+      "why": "Scores from a small test set move too much between runs to base a release on."
+    },
+    "macro_f1": {
+      "minimum": 0.80,
+      "why": "All five teams count equally. Below this, coordinators re-route about one request in five and the tool saves no time."
+    },
+    "paid_ads_recall": {
+      "minimum": 0.85,
+      "why": "A missed advertising problem keeps spending the client's money until someone notices."
+    },
+    "lowest_team_recall": {
+      "minimum": 0.65,
+      "why": "A good average must not hide one team whose requests keep going missing."
+    },
+    "lift_over_baseline": {
+      "minimum": 0.40,
+      "why": "Accuracy must clearly beat always choosing the most common team."
+    }
+  },
+  "manual_review_below_confidence": 0.55
+}

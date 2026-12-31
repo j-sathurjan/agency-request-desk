@@ -1,0 +1,6 @@
+# Everything needed to train, test and deploy from a laptop or a workflow (Python 3.13)
+-r ml/requirements.txt
+boto3[crt]==1.45.11
+pytest==9.2.0
+ruff==0.17.8
+cfn-lint==1.64.0

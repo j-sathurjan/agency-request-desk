@@ -1,0 +1,16 @@
+{
+  "note": "All names, numbers and addresses are made up. The card numbers are public test numbers.",
+  "cases": [
+    {"name": "email", "text": "Send it to nimal.perera@example.com please.", "kinds": ["EMAIL"], "must_not_remain": ["nimal.perera", "example.com"]},
+    {"name": "local phone", "text": "Call me on 077 123 4567.", "kinds": ["PHONE"], "must_not_remain": ["4567", "077"]},
+    {"name": "international phone", "text": "My number is +94 71 555 0142 after 5.", "kinds": ["PHONE"], "must_not_remain": ["0142"]},
+    {"name": "phone without spaces", "text": "0112345678 is our office line", "kinds": ["PHONE"], "must_not_remain": ["0112345678"]},
+    {"name": "payment card", "text": "Charge 4111 1111 1111 1111 for the ads.", "kinds": ["CARD"], "must_not_remain": ["4111"]},
+    {"name": "old identity number", "text": "NIC 853400937V is on the form.", "kinds": ["NIC"], "must_not_remain": ["853400937"]},
+    {"name": "new identity number", "text": "NIC 198534000937 is on the form.", "kinds": ["NIC"], "must_not_remain": ["198534000937"]},
+    {"name": "password", "text": "The admin password is Summer#2026 for the site.", "kinds": ["SECRET"], "must_not_remain": ["Summer#2026"]},
+    {"name": "bank account", "text": "Refund to account number 0087 4512 339 today.", "kinds": ["ACCOUNT"], "must_not_remain": ["4512"]},
+    {"name": "signature", "text": "Please check the invoice. Regards, Kumari Silva", "kinds": ["NAME"], "must_not_remain": ["Kumari", "Silva"]},
+    {"name": "several at once", "text": "My name is Ruwan Fernando, 076-555-0199, ruwan@example.org.", "kinds": ["EMAIL", "NAME", "PHONE"], "must_not_remain": ["Ruwan", "0199", "example.org"]}
+  ]
+}

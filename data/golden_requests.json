@@ -1,0 +1,15 @@
+{
+  "note": "Clear requests used to check a live model after every release. None of them is in the training data.",
+  "requests": [
+    {"team": "paid_ads", "text": "Our Google Ads campaign has used the whole budget and brought no leads."},
+    {"team": "paid_ads", "text": "Please pause the Facebook ads for the winter offer."},
+    {"team": "web_support", "text": "The contact page on our website shows an error when people press send."},
+    {"team": "web_support", "text": "Our online shop is offline and nobody can reach the checkout."},
+    {"team": "content_seo", "text": "Please write a blog article about caring for wooden furniture."},
+    {"team": "content_seo", "text": "Our newsletter text needs proofreading before it goes to subscribers."},
+    {"team": "design", "text": "We need a new logo and a poster design for the festival."},
+    {"team": "design", "text": "The colours in the brochure artwork are wrong, please correct the design."},
+    {"team": "billing", "text": "The invoice we received this month has the wrong total."},
+    {"team": "billing", "text": "Please send us the receipt for last week's payment."}
+  ]
+}

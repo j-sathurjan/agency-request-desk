@@ -1,0 +1,14 @@
+line-length = 120
+extend-exclude = ["build"]
+target-version = "py313"
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "S"]
+ignore = ["E402"]  # scripts add the project folders to the import path first
+
+[lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]   # tests use assert and made-up secrets
+"data/generate.py" = ["S311"]  # repeatable test data, not cryptography
+
+[lint.isort]
+known-first-party = ["conftest", "dataset", "train", "review_threshold", "evaluate", "serve", "definition", "gate", "privacy", "guardrail", "notes", "desk", "drills", "common", "approve_model", "build_model", "deploy_model", "call_desk", "call_endpoint"]

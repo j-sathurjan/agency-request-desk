@@ -1,0 +1,96 @@
+The website is down and customers see an error.
+The contact form on our site is not sending emails.
+The {page} page takes forever to load on mobile.
+Checkout fails when customers try to pay by card.
+The security certificate has expired and browsers show a warning.
+Please update the opening hours in the footer of the site.
+The menu does not open on my phone.
+I cannot log in to the admin panel.
+Images are broken on the {page} page after {when}.
+We need a new page for {product} with an enquiry form.
+The site shows an error when I search for {product}.
+Please connect the new domain to our website.
+The booking calendar on the site shows the wrong time zone.
+Customers do not get the order confirmation email from the shop.
+A plugin update broke the layout of the {page} page.
+Can you restore yesterday's backup of the site?
+The site was hacked, there are strange links on the {page} page.
+The cart empties itself when people go to checkout.
+Please add a chat button to the website.
+Our email on the company domain stopped working.
+The download link on the {page} page is broken.
+We need a cookie consent pop up on the site.
+The product filter in the online shop does not work.
+Please redirect the old web address to the new one.
+The server is running out of disk space.
+Stock numbers in the online shop are not syncing.
+The language switch sends people to the wrong page.
+Please remove an old staff member from the admin users.
+The page jumps around while it loads on Android.
+The map on the {page} page is not loading.
+Staging looks fine but the live site still shows the old version.
+We get a timeout when we export orders from the shop.
+The button on the landing page does nothing when it is clicked.
+Can you install the analytics code on every page of the site?
+Please upload the new price list to the online shop.
+The video on the {page} page does not play in Safari.
+The site has been very slow since {when}.
+Visitors see a blank white page when they open the site.
+The login page keeps sending me back to the start.
+The password reset email never arrives.
+Please add our new branch to the contact page.
+The search box on the website returns nothing.
+Customers say the payment page freezes.
+Please take the {page} page offline until it is fixed.
+The website does not open in {city} but works elsewhere.
+The form shows an error after pressing submit.
+Our hosting company says the site uses too much memory.
+The pop up covers the whole screen on phones and cannot be closed.
+The shop shows {product} as out of stock but we have plenty.
+Please make a backup before you update the site.
+The image slider on the home page stopped moving.
+The buttons overlap the text on small screens.
+We need a staff login area on the website.
+The domain expires soon, can you renew it?
+The website shows prices in the wrong currency.
+The page address is too long, can it be shortened?
+The delivery cost is calculated wrongly at checkout.
+We keep getting spam through the website form.
+The website still says we are closed on {day}.
+Please connect the online shop to our stock system.
+The file upload on the {page} page fails for large files.
+Customers cannot create an account in the shop.
+The site logs me out every few minutes.
+The site looks broken in the Edge browser.
+Please add a booking form for {product} to the site.
+The online shop accepts orders without an address.
+Nobody can open the website this morning, it says connection refused.
+The coupon code box does not work in the cart.
+Please move the website to a faster server.
+The old {event} pop up still appears on the site.
+The browser warns visitors that our website is not safe.
+We changed office, please correct the address on the site.
+The mobile menu hides the {page} link.
+The website form should go to a different mailbox.
+The product page shows the wrong picture after the import.
+Please install the latest security updates on the site.
+The website calendar lets people book the same slot twice.
+The sign up button is missing on phones.
+The links in the footer go nowhere.
+Please set up a test copy of the website.
+The page shows code instead of text.
+The order status page is stuck on processing.
+We need the website to work without the www in front.
+The font on the website changed by itself after {when}.
+The live chat window does not load.
+Scrolling is jerky on the {page} page.
+Please delete the test orders from the shop.
+Our staff cannot upload photos to the gallery page.
+The site goes offline every night at the same time.
+The checkout does not accept local phone numbers.
+Please give the new editor a login for the website.
+Old bookmarks lead to a page not found message.
+The online shop stopped sending order alerts to us.
+The table on the {page} page runs off the screen.
+Could you check the site after the server restart?
+The database error came back on the {page} page.
