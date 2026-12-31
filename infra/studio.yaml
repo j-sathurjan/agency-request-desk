@@ -37,6 +37,10 @@ Resources:
               - Effect: Allow
                 Action: [sagemaker:Describe*, sagemaker:List*, sagemaker:Search, sagemaker:GetSearchSuggestions]
                 Resource: '*'
+              # Studio shows a warning on every page without this. It opens only this same view-only profile.
+              - Effect: Allow
+                Action: sagemaker:CreatePresignedDomainUrl
+                Resource: !Sub 'arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:user-profile/*/viewer'
               - Effect: Allow
                 Action: s3:GetObject
                 Resource: !Sub 'arn:${AWS::Partition}:s3:::${Bucket}/evaluations/*'
