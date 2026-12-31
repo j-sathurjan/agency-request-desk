@@ -1,0 +1,44 @@
+v1-first-try-missing-permission: Failed, started 2026-12-31 15:34 Sri Lanka Standard Time, run kexmf38h2ir4
+  TrainModel            Succeeded   209s  
+  EvaluateModel         Succeeded   159s  
+  CheckReleaseCriteria  Succeeded     0s  
+  RegisterModel         Failed        1s  ClientError: Failed to invoke sagemaker:CreateModelPackageGroup. Error Details: User: arn:aws:sts::********4741:assumed-role/agency-request-desk-foundation-PipelineRole-2JXvrPOsb9Cg/sagemaker-pipeline-kexmf38h2ir4-RegisterModel is not authorized to perform: sagemaker:CreateModelPackageGroup on resource: arn:aws:sagemaker:us-east-1:********4741:model-package-group/agency-request-desk because no identity-based policy allows the sagemaker:CreateModelPackageGroup action
+  test_rows               480.0  needs 200    pass
+  macro_f1                0.887  needs 0.8    pass
+  paid_ads_recall         0.875  needs 0.85   pass
+  lowest_team_recall     0.8229  needs 0.65   pass
+  lift_over_baseline     0.6875  needs 0.4    pass
+
+v1: Succeeded, started 2026-12-31 15:44 Sri Lanka Standard Time, run jxssuoqf0gfw
+  TrainModel            Succeeded   152s  
+  EvaluateModel         Succeeded   153s  
+  CheckReleaseCriteria  Succeeded     0s  
+  RegisterModel         Succeeded     2s  
+  test_rows               480.0  needs 200    pass
+  macro_f1                0.887  needs 0.8    pass
+  paid_ads_recall         0.875  needs 0.85   pass
+  lowest_team_recall     0.8229  needs 0.65   pass
+  lift_over_baseline     0.6875  needs 0.4    pass
+
+weak-candidate: Failed, started 2026-12-31 15:49 Sri Lanka Standard Time, run sct07x9mfk2u
+  TrainModel            Succeeded   153s  
+  EvaluateModel         Succeeded   154s  
+  CheckReleaseCriteria  Succeeded     0s  
+  RejectModel           Failed        0s  The model did not meet config/release_criteria.json, so it was not registered.
+  test_rows               480.0  needs 200    pass
+  macro_f1               0.5605  needs 0.8    FAIL
+  paid_ads_recall        0.6562  needs 0.85   FAIL
+  lowest_team_recall     0.4479  needs 0.65   FAIL
+  lift_over_baseline     0.3604  needs 0.4    FAIL
+
+main-5: Succeeded, started 2026-12-31 16:43 Sri Lanka Standard Time, run efeklt4nwfb1
+  TrainModel            Succeeded   153s  
+  EvaluateModel         Succeeded   152s  
+  CheckReleaseCriteria  Succeeded     0s  
+  RegisterModel         Succeeded     2s  
+  test_rows               480.0  needs 200    pass
+  macro_f1                0.887  needs 0.8    pass
+  paid_ads_recall         0.875  needs 0.85   pass
+  lowest_team_recall     0.8229  needs 0.65   pass
+  lift_over_baseline     0.6875  needs 0.4    pass
+

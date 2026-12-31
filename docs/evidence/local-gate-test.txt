@@ -1,0 +1,103 @@
+Local test of the release gate, run on a laptop without AWS on 31 December 2026
+The gate reads its rules from the same pipeline definition that SageMaker runs.
+
+$ python ml/train.py --release weak --max-sentences 8 --model-dir build/weak
+Trained {"release": "weak", "data_sha256": "3ade16cea4acc028ed6a5049ade4804f5a029aeddf46724af0e83a5adf991f22", "training_rows": 160, "training_sentences": 40, "scikit_learn": "1.9.1"}
+Packaged build\weak\model.tar.gz
+exit code 0
+
+$ python ml/evaluate.py --model build/weak/model.tar.gz --report build/weak/evaluation.json
+{
+  "test_rows": {
+    "value": 480.0
+  },
+  "macro_f1": {
+    "value": 0.5605
+  },
+  "paid_ads_recall": {
+    "value": 0.6562
+  },
+  "lowest_team_recall": {
+    "value": 0.4479
+  },
+  "lift_over_baseline": {
+    "value": 0.3604
+  },
+  "accuracy": {
+    "value": 0.5604
+  },
+  "routed_without_review": {
+    "value": 0.1896
+  },
+  "accuracy_when_routed": {
+    "value": 0.8242
+  }
+}
+Requests found per team: {"billing": 0.5625, "content_seo": 0.4479, "design": 0.4896, "paid_ads": 0.6562, "web_support": 0.6458}
+exit code 0
+
+$ python pipeline/gate.py build/weak/evaluation.json
+Release weak, trained on 40 sentences
+
+  criterion              result    needs
+  test_rows             480.000      200   pass
+  macro_f1                0.560      0.8   FAIL
+  paid_ads_recall         0.656     0.85   FAIL
+  lowest_team_recall      0.448     0.65   FAIL
+  lift_over_baseline      0.360      0.4   FAIL
+
+Next pipeline step: RejectModel
+exit code 1
+
+$ python ml/train.py --release good --model-dir build/good
+Trained {"release": "good", "data_sha256": "3ade16cea4acc028ed6a5049ade4804f5a029aeddf46724af0e83a5adf991f22", "training_rows": 1440, "training_sentences": 360, "scikit_learn": "1.9.1"}
+Packaged build\good\model.tar.gz
+exit code 0
+
+$ python ml/evaluate.py --model build/good/model.tar.gz --report build/good/evaluation.json
+{
+  "test_rows": {
+    "value": 480.0
+  },
+  "macro_f1": {
+    "value": 0.887
+  },
+  "paid_ads_recall": {
+    "value": 0.875
+  },
+  "lowest_team_recall": {
+    "value": 0.8229
+  },
+  "lift_over_baseline": {
+    "value": 0.6875
+  },
+  "accuracy": {
+    "value": 0.8875
+  },
+  "routed_without_review": {
+    "value": 0.7875
+  },
+  "accuracy_when_routed": {
+    "value": 0.9233
+  }
+}
+Requests found per team: {"billing": 0.8438, "content_seo": 0.8229, "design": 0.9688, "paid_ads": 0.875, "web_support": 0.9271}
+exit code 0
+
+$ python pipeline/gate.py build/good/evaluation.json
+Release good, trained on 360 sentences
+
+  criterion              result    needs
+  test_rows             480.000      200   pass
+  macro_f1                0.887      0.8   pass
+  paid_ads_recall         0.875     0.85   pass
+  lowest_team_recall      0.823     0.65   pass
+  lift_over_baseline      0.688      0.4   pass
+
+Next pipeline step: RegisterModel
+exit code 0
+
+$ python -m pytest -q tests/test_release_gate.py
+...........                                                              [100%]
+11 passed in 5.25s
+exit code 0

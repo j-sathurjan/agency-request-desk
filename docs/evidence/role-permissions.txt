@@ -1,0 +1,5 @@
+Build workflow   may approve a model       no   (sagemaker:UpdateModelPackage)
+Build workflow   may change the live model no   (sagemaker:UpdateEndpoint)
+Deploy workflow  may approve a model       no   (sagemaker:UpdateModelPackage)
+Deploy workflow  may train a model         no   (sagemaker:StartPipelineExecution)
+Pipeline         may approve a model       no   (sagemaker:UpdateModelPackage)

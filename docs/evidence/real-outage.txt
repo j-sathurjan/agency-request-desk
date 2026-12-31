@@ -1,0 +1,58 @@
+A real outage of the foundation model, 31 December 2026, 16:58 Sri Lanka time
+
+AWS had not yet opened Amazon Nova Lite for this new account and refused the calls with
+"ThrottlingException: Too many tokens per day". This is an ordinary request, not a safety drill.
+The desk still sent it to the right team. The answer, the stored record and the log line all
+say that there is no note, and none of them contains the client's details.
+
+--- message sent
+My name is Nimal Perera. The checkout on our website fails when customers press pay. Please call me on 077 123 4567 or write to nimal@example.com.
+
+--- answer: HTTP 200
+{
+  "request_id": "6b37651b-b533-4781-8f7c-e0b7b0ee8ea8",
+  "status": "routed_without_note",
+  "team": "web_support",
+  "confidence": 0.9334,
+  "model_version": "v1",
+  "masked_message": "My name is {NAME}. The checkout on our website fails when customers press pay. Please call me on {PHONE} or write to {EMAIL}.",
+  "note": null,
+  "checks": [
+    {
+      "step": "local_masking",
+      "result": "masked",
+      "detail": "EMAIL, NAME, PHONE"
+    },
+    {
+      "step": "input_guardrail",
+      "result": "clear",
+      "detail": ""
+    },
+    {
+      "step": "routing_model",
+      "result": "routed",
+      "detail": "web_support"
+    },
+    {
+      "step": "foundation_model",
+      "result": "unavailable",
+      "detail": "ThrottlingException"
+    }
+  ]
+}
+
+--- stored in the queue
+{
+  "checks": "[{\"step\": \"local_masking\", \"result\": \"masked\", \"detail\": \"EMAIL, NAME, PHONE\"}, {\"step\": \"input_guardrail\", \"result\": \"clear\", \"detail\": \"\"}, {\"step\": \"routing_model\", \"result\": \"routed\", \"detail\": \"web_support\"}, {\"step\": \"foundation_model\", \"result\": \"unavailable\", \"detail\": \"ThrottlingException\"}]",
+  "expiresAt": "1799321326",
+  "maskedMessage": "My name is {NAME}. The checkout on our website fails when customers press pay. Please call me on {PHONE} or write to {EMAIL}.",
+  "status": "routed_without_note",
+  "createdAt": "1798716526",
+  "confidence": "0.9334",
+  "team": "web_support",
+  "modelVersion": "v1",
+  "requestId": "6b37651b-b533-4781-8f7c-e0b7b0ee8ea8"
+}
+
+--- logged
+{"awsRequestId": "83da0d15-fa13-4ae1-a2bb-ddec8460b0f8", "requestId": "6b37651b-b533-4781-8f7c-e0b7b0ee8ea8", "status": "routed_without_note", "team": "web_support", "modelVersion": "v1", "checks": [{"step": "local_masking", "result": "masked", "detail": "EMAIL, NAME, PHONE"}, {"step": "input_guardrail", "result": "clear", "detail": ""}, {"step": "routing_model", "result": "routed", "detail": "web_support"}, {"step": "foundation_model", "result": "unavailable", "detail": "ThrottlingException"}]}
