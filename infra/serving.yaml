@@ -1,0 +1,50 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: The live routing model. Deploying another approved version replaces the model behind the same endpoint.
+
+Parameters:
+  Project: {Type: String}
+  ModelPackageArn:
+    Type: String
+    Description: One exact, approved version from the model registry
+    AllowedPattern: 'arn:.+:model-package/.+/[1-9][0-9]*'
+  Release:
+    Type: String
+    MaxLength: 24
+    AllowedPattern: '[A-Za-z0-9](-*[A-Za-z0-9])*'
+  ServingRole: {Type: String}
+  MemoryMb: {Type: Number, Default: 2048}
+  MaxConcurrency: {Type: Number, Default: 2}
+
+Resources:
+  # Names start with the project so that the deploy role can be limited to them. They change
+  # with the release, so CloudFormation adds the new version before it removes the old one.
+  Model:
+    Type: AWS::SageMaker::Model
+    Properties:
+      ModelName: !Sub '${Project}-${Release}'
+      ExecutionRoleArn: !Ref ServingRole
+      # Pointing at the package, not at files, ties the live model to its approval record.
+      Containers:
+        - ModelPackageName: !Ref ModelPackageArn
+      Tags: [{Key: Release, Value: !Ref Release}]
+
+  EndpointConfig:
+    Type: AWS::SageMaker::EndpointConfig
+    Properties:
+      EndpointConfigName: !Sub '${Project}-${Release}-${MemoryMb}-${MaxConcurrency}'
+      ProductionVariants:
+        - VariantName: live
+          ModelName: !GetAtt Model.ModelName
+          ServerlessConfig: {MemorySizeInMB: !Ref MemoryMb, MaxConcurrency: !Ref MaxConcurrency}
+      Tags: [{Key: Release, Value: !Ref Release}]
+
+  Endpoint:
+    Type: AWS::SageMaker::Endpoint
+    Properties:
+      EndpointName: !Ref Project
+      EndpointConfigName: !GetAtt EndpointConfig.EndpointConfigName
+
+Outputs:
+  Endpoint: {Value: !GetAtt Endpoint.EndpointName}
+  ModelPackageArn: {Value: !Ref ModelPackageArn}
+  Release: {Value: !Ref Release}
