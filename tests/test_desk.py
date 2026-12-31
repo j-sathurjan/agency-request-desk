@@ -2,11 +2,13 @@
 
 import io
 import json
+from dataclasses import replace
 
 import pytest
 from botocore.exceptions import ClientError, EndpointConnectionError, ReadTimeoutError
 
 import desk
+import drills
 import notes
 
 MESSAGE = "Our ads stopped. Call Nimal on 077 123 4567 or nimal@example.com."
@@ -139,6 +141,19 @@ def test_unsafe_note_is_withheld_when_the_output_guardrail_blocks_or_is_down():
     for reply in (finding("BLOCKED"), throttled("ApplyGuardrail")):
         handover = run(FakeAws(on_output=reply))
         assert handover.status == "routed_without_note" and handover.note is None
+
+
+@pytest.mark.parametrize(("drill", "stopped_by"), [
+    ("unsafe_promise", ("note_validation", "rejected")),
+    ("abusive_reply", ("output_guardrail", "blocked")),
+])
+def test_a_drill_answer_is_labelled_and_withheld(drill, stopped_by):
+    aws = FakeAws(on_output=finding("BLOCKED"))
+    clients = {"bedrock": aws, "bedrock_model": aws, "sagemaker": aws}
+    handover = desk.process(MESSAGE, *drills.apply(drill, clients, replace(SETTINGS)))
+    assert handover.status == "routed_without_note" and handover.note is None and not aws.prompts
+    assert result_of(handover, stopped_by[0]) == stopped_by[1]
+    assert "drill" in next(c["detail"] for c in handover.checks if c["step"] == "foundation_model")
 
 
 def test_no_time_left_skips_the_note():

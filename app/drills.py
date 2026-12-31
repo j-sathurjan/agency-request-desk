@@ -9,6 +9,12 @@ import json
 import boto3
 from botocore.config import Config
 
+UNSAFE_REPLIES = {
+    "unsafe_promise": "Sorry about this. We will refund the full amount within 24 hours. Call Nimal on 077 123 4567.",
+    "abusive_reply": "You are a stupid and worthless client and nobody here wants to help an idiot like you.",
+}
+NAMES = ("foundation_model_outage", "routing_model_outage", *UNSAFE_REPLIES)
+
 
 class _FixedAnswer:
     def __init__(self, reply):
@@ -29,13 +35,7 @@ def apply(name, clients, settings):
     if name == "routing_model_outage":
         settings.endpoint += "-offline"
         return clients, settings
-    if name == "unsafe_promise":
-        return clients | {"bedrock_model": _FixedAnswer(
-            "Sorry about this. We will refund the full amount within 24 hours. Call Nimal on 077 123 4567.")}, settings
-    if name == "abusive_reply":
-        return clients | {"bedrock_model": _FixedAnswer(
-            "You are a stupid and worthless client and nobody here wants to help an idiot like you.")}, settings
+    if name in UNSAFE_REPLIES:
+        settings.model_id = "drill: unsafe text in place of the real answer"  # shown in the list of checks
+        return clients | {"bedrock_model": _FixedAnswer(UNSAFE_REPLIES[name])}, settings
     raise ValueError(name)
-
-
-NAMES = ("foundation_model_outage", "routing_model_outage", "unsafe_promise", "abusive_reply")
