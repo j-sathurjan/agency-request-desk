@@ -22,7 +22,7 @@ Every client message is synthetic and every personal detail in it is made up.
 | `config/` | [Release criteria](config/release_criteria.json), with the reason for each one |
 | `pipeline/` | The SageMaker pipeline as code, and the same release gate as a local command |
 | `app/` | The request desk: masking, guardrail checks, foundation model call, validation, failure handling |
-| `infra/` | CloudFormation: shared foundation, live model, request desk |
+| `infra/` | CloudFormation: shared foundation, live model, request desk, optional Studio view |
 | `scripts/` | Setup, build, approve, deploy, call and clean up |
 | `.github/workflows/` | `ci.yml` checks every change, `model-build.yml` registers a model, `model-deploy.yml` releases one |
 | `demo/` | A small web page for trying the desk from your own computer |
@@ -95,6 +95,8 @@ python scripts/call_desk.py "My name is Nimal Perera, call me on 077 123 4567. O
 python demo/server.py                                                  # then open http://127.0.0.1:8090
 ```
 
+**See the runs in SageMaker Studio** (optional): `python scripts/open_studio.py` prints a link to a view-only workspace with the pipeline graph and the model registry.
+
 **Roll back** by deploying an earlier approved version: `gh workflow run model-deploy.yml -f version=1`.
 
 **Clean up** with `python scripts/cleanup.py --delete`. Nothing here runs by the hour, so the cost is a few cents for each pipeline run and a fraction of a cent for each request.
@@ -127,7 +129,7 @@ The model must be at least 55% sure before it routes a request. At that level it
 
 ## Reused work and new work
 
-**From the module workshop** by Ravindu Fernando ([SageMaker repository](https://github.com/rav94/sagemaker-ai-signal-to-action-workshop) and [Bedrock repository](https://github.com/rav94/ai-signal-insight-action-workshop), MIT, [licence](docs/workshop-license.txt)): the overall approach. That means the order of the pipeline steps, custom training and serving containers, registering a model as pending approval, separate build and deploy workflows with OIDC sign-in, and checking text with `ApplyGuardrail` around a Converse call. `pipeline/definition.py` and `infra/foundation.yaml` follow the structure of the workshop's files, and lines that name AWS properties and permissions are often the same.
+**From the module workshop** by Ravindu Fernando ([SageMaker repository](https://github.com/rav94/sagemaker-ai-signal-to-action-workshop) and [Bedrock repository](https://github.com/rav94/ai-signal-insight-action-workshop), MIT, [licence](docs/workshop-license.txt)): the overall approach. That means the order of the pipeline steps, custom training and serving containers, registering a model as pending approval, separate build and deploy workflows with OIDC sign-in, and checking text with `ApplyGuardrail` around a Converse call. `pipeline/definition.py` and `infra/foundation.yaml` follow the structure of the workshop's files, and lines that name AWS properties and permissions are often the same. `infra/studio.yaml` is adapted from the workshop's file of the same name.
 
 **New for this assignment:** the use case, the dataset and its generator, the text model and its evaluation on unseen sentences, the release criteria, the local gate that reads the real pipeline definition, the containers' code, the serverless endpoint, the check of the live model with automatic return to the previous version, the request desk with its two privacy layers, note validation, three outcomes and safety drills, the demo page and the tests.
 

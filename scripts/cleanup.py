@@ -38,7 +38,7 @@ def main():
     really = parser.parse_args().delete
 
     base = outputs("foundation")
-    stacks = [stack for stack in ("app", "serving", "foundation") if outputs(stack) is not None]
+    stacks = [stack for stack in ("studio", "app", "serving", "foundation") if outputs(stack) is not None]
     versions = registered_versions() if base else []
     say(f"Stacks: {', '.join(stacks) or 'none'}")
     say(f"Model versions: {', '.join(release_of(package) for package in versions) or 'none'}")
@@ -47,7 +47,7 @@ def main():
         say("Nothing was deleted. Add --delete to delete all of this.")
         return
 
-    for stack in ("app", "serving"):
+    for stack in ("studio", "app", "serving"):
         if stack in stacks:
             delete_stack(stack)
     ignore_missing(aws("logs").delete_log_group, logGroupName=f"/aws/sagemaker/Endpoints/{PROJECT}")

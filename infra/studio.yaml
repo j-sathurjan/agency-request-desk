@@ -1,0 +1,67 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Optional view-only SageMaker Studio workspace for looking at pipeline runs and registered models.
+  Adapted from studio.yaml in the module workshop by Ravindu Fernando (MIT, docs/workshop-license.txt).
+
+Parameters:
+  Project: {Type: String}
+  Bucket: {Type: String}
+
+Resources:
+  # Studio needs a network. This one has no internet gateway and costs nothing.
+  Vpc:
+    Type: AWS::EC2::VPC
+    Properties: {CidrBlock: 10.64.0.0/24, EnableDnsSupport: true, EnableDnsHostnames: true}
+  SubnetA:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: !Ref Vpc, CidrBlock: 10.64.0.0/26, AvailabilityZone: !Select [0, !GetAZs '']}
+  SubnetB:
+    Type: AWS::EC2::Subnet
+    Properties: {VpcId: !Ref Vpc, CidrBlock: 10.64.0.64/26, AvailabilityZone: !Select [1, !GetAZs '']}
+
+  ViewerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: sagemaker.amazonaws.com}
+            Action: sts:AssumeRole
+            Condition: {StringEquals: {aws:SourceAccount: !Ref AWS::AccountId}}
+      Policies:
+        - PolicyName: LookOnly
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [sagemaker:Describe*, sagemaker:List*, sagemaker:Search, sagemaker:GetSearchSuggestions]
+                Resource: '*'
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub 'arn:${AWS::Partition}:s3:::${Bucket}/evaluations/*'
+              - Effect: Allow
+                Action: [logs:DescribeLogStreams, logs:GetLogEvents, logs:FilterLogEvents]
+                Resource: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/sagemaker/*'
+
+  Domain:
+    Type: AWS::SageMaker::Domain
+    Properties:
+      DomainName: !Ref Project
+      AuthMode: IAM
+      AppNetworkAccessType: PublicInternetOnly
+      VpcId: !Ref Vpc
+      SubnetIds: [!Ref SubnetA, !Ref SubnetB]
+      HomeEfsFileSystemCreation: Disabled
+      DefaultUserSettings:
+        ExecutionRole: !GetAtt ViewerRole.Arn
+        StudioWebPortal: ENABLED
+        DefaultLandingUri: 'studio::'
+
+  Viewer:
+    Type: AWS::SageMaker::UserProfile
+    Properties: {DomainId: !GetAtt Domain.DomainId, UserProfileName: viewer}
+
+Outputs:
+  Domain: {Value: !GetAtt Domain.DomainId}
+  Profile: {Value: viewer}
