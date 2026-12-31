@@ -73,6 +73,7 @@ def main():
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report["multiclass_classification_metrics"], indent=2))
+    print("Requests found per team:", json.dumps(report["recall_by_team"]))
 
 
 if __name__ == "__main__":
