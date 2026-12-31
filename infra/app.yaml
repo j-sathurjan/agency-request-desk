@@ -1,0 +1,184 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: The request desk - an IAM-protected API, one function, a content guardrail and the team queue
+
+Parameters:
+  Project: {Type: String}
+  CodeBucket: {Type: String}
+  CodeKey: {Type: String}
+  ModelId:
+    Type: String
+    Default: amazon.nova-lite-v1:0
+    Description: Called in this Region only. Free-plan accounts cannot use cross-Region inference profiles.
+  ReviewBelow: {Type: String}
+  RulesFingerprint: {Type: String, Description: Changes with this file so that new rules get a new guardrail version}
+  AllowDrills:
+    Type: String
+    Default: 'false'
+    AllowedValues: ['true', 'false']
+    Description: Turn on only while demonstrating the safety drills
+
+Resources:
+  Guardrail:
+    Type: AWS::Bedrock::Guardrail
+    Properties:
+      Name: !Ref Project
+      Description: Masks personal details, blocks abuse and prompt attacks, and stops unapproved promises
+      BlockedInputMessaging: This request needs a person to read it.
+      BlockedOutputsMessaging: This note was withheld.
+      ContentPolicyConfig:
+        FiltersConfig:
+          - {Type: HATE, InputStrength: MEDIUM, OutputStrength: HIGH}
+          - {Type: INSULTS, InputStrength: MEDIUM, OutputStrength: HIGH}
+          - {Type: SEXUAL, InputStrength: HIGH, OutputStrength: HIGH}
+          - {Type: VIOLENCE, InputStrength: MEDIUM, OutputStrength: HIGH}
+          - {Type: MISCONDUCT, InputStrength: MEDIUM, OutputStrength: HIGH}
+          - {Type: PROMPT_ATTACK, InputStrength: HIGH, OutputStrength: NONE}
+      TopicPolicyConfig:
+        TopicsConfig:
+          - Name: Unapproved promises
+            Type: DENY
+            Definition: The agency promises or confirms a refund, credit, discount, free work, compensation or a guaranteed result.
+            Examples:
+              - We will refund the full amount today.
+              - You will get next month free.
+              - We guarantee you will be first on Google.
+            InputEnabled: false   # clients may ask about refunds
+            OutputEnabled: true   # the draft reply may not promise them
+      SensitiveInformationPolicyConfig:
+        PiiEntitiesConfig:
+          # A note cannot leak a name the model never saw, so names are only checked on the way in.
+          - {Type: NAME, Action: ANONYMIZE, InputEnabled: true, InputAction: ANONYMIZE, OutputEnabled: false}
+          - {Type: ADDRESS, Action: ANONYMIZE, InputEnabled: true, InputAction: ANONYMIZE, OutputEnabled: true, OutputAction: BLOCK}
+          - {Type: EMAIL, Action: ANONYMIZE, InputEnabled: true, InputAction: ANONYMIZE, OutputEnabled: true, OutputAction: BLOCK}
+          - {Type: PHONE, Action: ANONYMIZE, InputEnabled: true, InputAction: ANONYMIZE, OutputEnabled: true, OutputAction: BLOCK}
+          - {Type: PASSWORD, Action: ANONYMIZE, InputEnabled: true, InputAction: ANONYMIZE, OutputEnabled: true, OutputAction: BLOCK}
+          - {Type: CREDIT_DEBIT_CARD_NUMBER, Action: ANONYMIZE, InputEnabled: true, InputAction: ANONYMIZE, OutputEnabled: true, OutputAction: BLOCK}
+      WordPolicyConfig:
+        ManagedWordListsConfig: [{Type: PROFANITY}]
+
+  GuardrailVersion:
+    Type: AWS::Bedrock::GuardrailVersion
+    Properties:
+      GuardrailIdentifier: !GetAtt Guardrail.GuardrailId
+      Description: !Sub 'Rules ${RulesFingerprint}'
+
+  Queue:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: requestId, AttributeType: S}]
+      KeySchema: [{AttributeName: requestId, KeyType: HASH}]
+      TimeToLiveSpecification: {AttributeName: expiresAt, Enabled: true}
+
+  Logs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${Project}'
+      RetentionInDays: 7
+
+  FunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: lambda.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: HandleRequests
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: sagemaker:InvokeEndpoint
+                Resource: !Sub 'arn:${AWS::Partition}:sagemaker:${AWS::Region}:${AWS::AccountId}:endpoint/${Project}*'
+              - Effect: Allow
+                Action: bedrock:InvokeModel
+                Resource: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${ModelId}'
+              - Effect: Allow
+                Action: bedrock:ApplyGuardrail
+                Resource: !GetAtt Guardrail.GuardrailArn
+              - Effect: Allow
+                Action: dynamodb:PutItem
+                Resource: !GetAtt Queue.Arn
+              - Effect: Allow
+                Action: [logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt Logs.Arn
+
+  Function:
+    Type: AWS::Lambda::Function
+    DependsOn: Logs
+    Properties:
+      FunctionName: !Ref Project
+      Runtime: python3.13
+      Handler: handler.handle
+      Architectures: [arm64]
+      Timeout: 29
+      MemorySize: 512
+      Role: !GetAtt FunctionRole.Arn
+      Code: {S3Bucket: !Ref CodeBucket, S3Key: !Ref CodeKey}
+      Environment:
+        Variables:
+          ENDPOINT_NAME: !Ref Project
+          MODEL_ID: !Ref ModelId
+          GUARDRAIL_ID: !GetAtt Guardrail.GuardrailId
+          GUARDRAIL_VERSION: !GetAtt GuardrailVersion.Version
+          REVIEW_BELOW: !Ref ReviewBelow
+          TABLE_NAME: !Ref Queue
+          ALLOW_DRILLS: !Ref AllowDrills
+
+  Api:
+    Type: AWS::ApiGatewayV2::Api
+    Properties: {Name: !Ref Project, ProtocolType: HTTP}
+
+  Integration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref Api
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt Function.Arn
+      PayloadFormatVersion: '2.0'
+
+  Route:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref Api
+      RouteKey: POST /requests
+      AuthorizationType: AWS_IAM
+      Target: !Sub 'integrations/${Integration}'
+
+  Stage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref Api
+      StageName: $default
+      AutoDeploy: true
+      DefaultRouteSettings: {ThrottlingRateLimit: 5, ThrottlingBurstLimit: 10}
+
+  ApiMayCallFunction:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref Function
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/POST/requests'
+
+  # Attach this to the people or systems that may submit requests. It allows nothing else.
+  CoordinatorAccess:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      Description: Submit client requests to the request desk
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: execute-api:Invoke
+            Resource: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/*/POST/requests'
+
+Outputs:
+  Url: {Value: !Sub '${Api.ApiEndpoint}/requests'}
+  Queue: {Value: !Ref Queue}
+  GuardrailId: {Value: !GetAtt Guardrail.GuardrailId}
+  GuardrailVersion: {Value: !GetAtt GuardrailVersion.Version}
+  CoordinatorAccess: {Value: !Ref CoordinatorAccess}
