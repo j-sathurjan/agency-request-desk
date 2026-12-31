@@ -99,7 +99,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--release", required=True)
     parser.add_argument("--max-sentences", type=int, default=0)
-    parser.add_argument("--instance-type", default="ml.m5.large")
+    parser.add_argument("--instance-type", default="ml.t3.medium")
     parser.add_argument("--commit", default="local")
     args = parser.parse_args()
     if len(args.release) > 24 or not re.fullmatch(r"[A-Za-z0-9](-*[A-Za-z0-9])*", args.release):

@@ -57,7 +57,7 @@ python scripts/check_containers.py
 
 ## Run it on AWS
 
-You also need Docker, the [GitHub CLI](https://cli.github.com), the AWS CLI and an AWS account. Use a Region that offers `amazon.nova-lite-v1:0`, such as `us-east-1`. The code calls Bedrock in that Region only, because free-plan accounts cannot use cross-Region inference.
+You also need Docker, the [GitHub CLI](https://cli.github.com), the AWS CLI and an AWS account. Use a Region that offers `amazon.nova-lite-v1:0`, such as `us-east-1`. The code calls Bedrock in that Region only, because free-plan accounts cannot use cross-Region inference. A new account needs no limit increase: AWS does not let new accounts start training jobs on a CPU, so the training step runs as a processing job.
 
 **1. Connect AWS and GitHub, once.** This creates the storage, registry and roles. GitHub signs in with short-lived tokens, so no AWS key is stored anywhere.
 

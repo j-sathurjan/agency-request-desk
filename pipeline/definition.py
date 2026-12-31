@@ -12,58 +12,56 @@ CONFIG = json.loads((ROOT / "config/release_criteria.json").read_text(encoding="
 METRICS = "multiclass_classification_metrics"
 
 
-def _input(name, uri):
-    return {"InputName": name, "S3Input": {
-        "S3Uri": uri, "LocalPath": f"/opt/ml/processing/{name}",
-        "S3DataType": "S3Prefix", "S3InputMode": "File"}}
+def _job(name, script, arguments, inputs, output, image, role, instance_type):
+    """Run one script in the training image, as a processing job without network access.
 
-
-def build(bucket, data_uri, training_image, serving_image, job_role, package_group,
-          instance_type="ml.m5.large", commit="local"):
-    model = {"Get": "Steps.TrainModel.ModelArtifacts.S3ModelArtifacts"}
-    run_id = {"Get": "Execution.PipelineExecutionId"}
-    report_folder = {"Std:Join": {"On": "/", "Values": [f"s3://{bucket}/evaluations", run_id]}}
-    report_file = {"Std:Join": {"On": "/", "Values": [f"s3://{bucket}/evaluations", run_id, "evaluation.json"]}}
-    release = {"Get": "Parameters.Release"}
-
-    train = {
-        "Name": "TrainModel", "Type": "Training",
+    Training is a processing job too. New AWS accounts may not start training jobs on a CPU until
+    AWS raises a limit, and this gives the same model from the same container.
+    """
+    output_name, output_uri = output
+    return {
+        "Name": name, "Type": "Processing",
         "Arguments": {
-            "RoleArn": job_role,
-            "AlgorithmSpecification": {"TrainingImage": training_image, "TrainingInputMode": "File"},
-            "HyperParameters": {"release": release, "max_sentences": {"Get": "Parameters.MaxSentences"}},
-            "InputDataConfig": [{"ChannelName": "train", "DataSource": {"S3DataSource": {
-                "S3DataType": "S3Prefix", "S3Uri": data_uri, "S3DataDistributionType": "FullyReplicated"}}}],
-            "OutputDataConfig": {"S3OutputPath": f"s3://{bucket}/models"},
-            "ResourceConfig": {"InstanceType": instance_type, "InstanceCount": 1, "VolumeSizeInGB": 5},
-            "StoppingCondition": {"MaxRuntimeInSeconds": 900},
-            "EnableNetworkIsolation": True,
-        },
-    }
-    evaluate = {
-        "Name": "EvaluateModel", "Type": "Processing",
-        "PropertyFiles": [{"PropertyFileName": "Evaluation", "OutputName": "report", "FilePath": "evaluation.json"}],
-        "Arguments": {
-            "RoleArn": job_role,
-            "AppSpecification": {
-                "ImageUri": training_image,
-                "ContainerEntrypoint": ["python", "/opt/program/evaluate.py"],
-                "ContainerArguments": [
-                    "--model", "/opt/ml/processing/model/model.tar.gz",
-                    "--data", "/opt/ml/processing/data/requests.csv",
-                    "--report", "/opt/ml/processing/report/evaluation.json",
-                    "--review-below", str(CONFIG["manual_review_below_confidence"]),
-                ],
-            },
-            "ProcessingInputs": [_input("model", model), _input("data", data_uri)],
-            "ProcessingOutputConfig": {"Outputs": [{"OutputName": "report", "S3Output": {
-                "S3Uri": report_folder, "LocalPath": "/opt/ml/processing/report", "S3UploadMode": "EndOfJob"}}]},
+            "RoleArn": role,
+            "AppSpecification": {"ImageUri": image, "ContainerEntrypoint": ["python", f"/opt/program/{script}"],
+                                 "ContainerArguments": arguments},
+            "ProcessingInputs": [{"InputName": key, "S3Input": {
+                "S3Uri": uri, "LocalPath": f"/opt/ml/processing/{key}",
+                "S3DataType": "S3Prefix", "S3InputMode": "File"}} for key, uri in inputs.items()],
+            "ProcessingOutputConfig": {"Outputs": [{"OutputName": output_name, "S3Output": {
+                "S3Uri": output_uri, "LocalPath": f"/opt/ml/processing/{output_name}", "S3UploadMode": "EndOfJob"}}]},
             "ProcessingResources": {"ClusterConfig": {
                 "InstanceCount": 1, "InstanceType": instance_type, "VolumeSizeInGB": 5}},
             "StoppingCondition": {"MaxRuntimeInSeconds": 900},
             "NetworkConfig": {"EnableNetworkIsolation": True},
         },
     }
+
+
+def build(bucket, data_uri, training_image, serving_image, job_role, package_group,
+          instance_type="ml.t3.medium", commit="local"):
+    run_id = {"Get": "Execution.PipelineExecutionId"}
+    release = {"Get": "Parameters.Release"}
+    trained = {"Get": "Steps.TrainModel.ProcessingOutputConfig.Outputs['model'].S3Output.S3Uri"}
+
+    def path(*parts):
+        return {"Std:Join": {"On": "/", "Values": list(parts)}}
+
+    train = _job(
+        "TrainModel", "train.py",
+        ["--data", "/opt/ml/processing/data/requests.csv", "--model-dir", "/opt/ml/processing/model",
+         "--release", release, "--max-sentences", {"Get": "Parameters.MaxSentences"}],
+        {"data": data_uri}, ("model", path(f"s3://{bucket}/models", run_id)),
+        training_image, job_role, instance_type)
+    evaluate = _job(
+        "EvaluateModel", "evaluate.py",
+        ["--model", "/opt/ml/processing/model/model.tar.gz", "--data", "/opt/ml/processing/data/requests.csv",
+         "--report", "/opt/ml/processing/report/evaluation.json",
+         "--review-below", str(CONFIG["manual_review_below_confidence"])],
+        {"model": trained, "data": data_uri}, ("report", path(f"s3://{bucket}/evaluations", run_id)),
+        training_image, job_role, instance_type)
+    evaluate["PropertyFiles"] = [
+        {"PropertyFileName": "Evaluation", "OutputName": "report", "FilePath": "evaluation.json"}]
     register = {
         "Name": "RegisterModel", "Type": "RegisterModel",
         "Arguments": {
@@ -72,12 +70,13 @@ def build(bucket, data_uri, training_image, serving_image, job_role, package_gro
             "ModelApprovalStatus": "PendingManualApproval",
             "CustomerMetadataProperties": {"Release": release, "GitCommit": commit, "PipelineRun": run_id},
             "InferenceSpecification": {
-                "Containers": [{"Image": serving_image, "ModelDataUrl": model}],
+                "Containers": [{"Image": serving_image, "ModelDataUrl": path(trained, "model.tar.gz")}],
                 "SupportedContentTypes": ["application/json"],
                 "SupportedResponseMIMETypes": ["application/json"],
             },
             "ModelMetrics": {"ModelQuality": {"Statistics": {
-                "ContentType": "application/json", "S3Uri": report_file}}},
+                "ContentType": "application/json",
+                "S3Uri": path(f"s3://{bucket}/evaluations", run_id, "evaluation.json")}}},
         },
     }
     reject = {

@@ -1,6 +1,6 @@
-"""Train the routing model. Runs the same way on a laptop and as a SageMaker training job.
+"""Train the routing model and package it. Runs the same way on a laptop and in the SageMaker pipeline.
 
-    python ml/train.py --release local-v1 --model-dir build/good
+    python ml/train.py --release good --model-dir build/good
 
 --max-sentences limits how many different sentences per team the model learns from. Zero
 means all of them. A small number gives a genuinely weak candidate, which is how the tests
@@ -10,6 +10,7 @@ and the demonstration show that the release gate stops a poor model.
 import argparse
 import json
 import tarfile
+import tempfile
 from pathlib import Path
 
 import joblib
@@ -19,8 +20,6 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import FeatureUnion, Pipeline
 
 import dataset
-
-SAGEMAKER_SETTINGS = Path("/opt/ml/input/config/hyperparameters.json")
 
 
 def build_model():
@@ -35,15 +34,13 @@ def build_model():
 
 
 def train(data_path, model_dir, release, max_sentences=0):
+    """Write model.tar.gz, the one file that SageMaker evaluates, registers and serves."""
     rows, _ = dataset.split(dataset.load(data_path))
     if max_sentences:
         rows = dataset.limit_sentences(rows, max_sentences)
     model = build_model()
     model.fit([row["text"] for row in rows], [row["team"] for row in rows])
 
-    model_dir = Path(model_dir)
-    model_dir.mkdir(parents=True, exist_ok=True)
-    joblib.dump(model, model_dir / "model.joblib")
     facts = {
         "release": release,
         "data_sha256": dataset.fingerprint(data_path),
@@ -51,34 +48,26 @@ def train(data_path, model_dir, release, max_sentences=0):
         "training_sentences": len({row["template_id"] for row in rows}),
         "scikit_learn": sklearn.__version__,
     }
-    (model_dir / "release.json").write_text(json.dumps(facts, indent=2), encoding="utf-8")
-    print("Trained", json.dumps(facts))
-
-
-def package(model_dir):
-    """Build model.tar.gz, as SageMaker does after a training job, for local checks."""
     archive = Path(model_dir) / "model.tar.gz"
-    with tarfile.open(archive, "w:gz") as tar:
-        for name in ("model.joblib", "release.json"):
-            tar.add(Path(model_dir) / name, arcname=name)
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as folder:
+        joblib.dump(model, Path(folder, "model.joblib"))
+        Path(folder, "release.json").write_text(json.dumps(facts, indent=2), encoding="utf-8")
+        with tarfile.open(archive, "w:gz") as tar:
+            for name in ("model.joblib", "release.json"):
+                tar.add(Path(folder, name), arcname=name)
+    print("Trained", json.dumps(facts))
     return archive
 
 
 def main():
-    on_sagemaker = SAGEMAKER_SETTINGS.exists()
-    settings = json.loads(SAGEMAKER_SETTINGS.read_text()) if on_sagemaker else {}
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", nargs="?", default="train", choices=["train"])
-    parser.add_argument("--data", default="/opt/ml/input/data/train/requests.csv" if on_sagemaker
-                        else "data/requests.csv")
-    parser.add_argument("--model-dir", default="/opt/ml/model" if on_sagemaker else "build/model")
-    parser.add_argument("--release", default=settings.get("release", "local"))
-    parser.add_argument("--max-sentences", type=int, default=int(settings.get("max_sentences", 0)))
+    parser.add_argument("--data", default="data/requests.csv")
+    parser.add_argument("--model-dir", default="build/model")
+    parser.add_argument("--release", default="local")
+    parser.add_argument("--max-sentences", type=int, default=0)
     args = parser.parse_args()
-
-    train(args.data, args.model_dir, args.release, args.max_sentences)
-    if not on_sagemaker:
-        print("Packaged", package(args.model_dir))
+    print("Packaged", train(args.data, args.model_dir, args.release, args.max_sentences))
 
 
 if __name__ == "__main__":

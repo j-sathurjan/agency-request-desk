@@ -2,7 +2,7 @@
 
     python scripts/check_containers.py
 
-The jobs get no network, the same as in the pipeline.
+The jobs get no network and the exact commands from the pipeline definition.
 """
 
 import json
@@ -15,7 +15,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from common import CRITERIA, ROOT, criteria_table, gate, say
+from common import ROOT, criteria_table, definition, gate, say
 
 GOLDEN = json.loads((ROOT / "data/golden_requests.json").read_text(encoding="utf-8"))["requests"]
 
@@ -23,6 +23,16 @@ GOLDEN = json.loads((ROOT / "data/golden_requests.json").read_text(encoding="utf
 def docker(*arguments):
     return subprocess.run([shutil.which("docker"), *map(str, arguments)], check=True,  # noqa: S603
                           capture_output=True, text=True, encoding="utf-8").stdout.strip()
+
+
+def run_step(step, image, folder):
+    """Run one pipeline step in its container, with the command SageMaker would use."""
+    parameters = {"Parameters.Release": "check", "Parameters.MaxSentences": "0"}
+    settings = step["Arguments"]["AppSpecification"]
+    program, *arguments = [parameters[part["Get"]] if isinstance(part, dict) else part
+                           for part in settings["ContainerEntrypoint"] + settings["ContainerArguments"]]
+    return docker("run", "--rm", "--network", "none", "-v", f"{folder}:/opt/ml/processing",
+                  "--entrypoint", program, image, *arguments)
 
 
 def post(url, body):
@@ -50,27 +60,22 @@ def main():
         say(f"Built {images[target]}")
 
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-        ml = Path(folder)
-        for name in ("input/config", "input/data/train", "model", "processing/model", "processing/report"):
-            (ml / name).mkdir(parents=True)
-        (ml / "input/config/hyperparameters.json").write_text('{"release": "check", "max_sentences": "0"}')
-        shutil.copy(ROOT / "data/requests.csv", ml / "input/data/train")
+        work = Path(folder)
+        for name in ("data", "model", "report", "live"):
+            (work / name).mkdir()
+        shutil.copy(ROOT / "data/requests.csv", work / "data")
 
-        say(docker("run", "--rm", "--network", "none", "-v", f"{ml}:/opt/ml", images["training"], "train"))
-        with tarfile.open(ml / "processing/model/model.tar.gz", "w:gz") as archive:  # SageMaker does this step
-            for path in (ml / "model").iterdir():
-                archive.add(path, path.name)
-        docker("run", "--rm", "--network", "none", "-v", f"{ml}:/opt/ml", "--entrypoint", "python",
-               images["training"], "/opt/program/evaluate.py", "--model", "/opt/ml/processing/model/model.tar.gz",
-               "--data", "/opt/ml/input/data/train/requests.csv",
-               "--report", "/opt/ml/processing/report/evaluation.json",
-               "--review-below", CRITERIA["manual_review_below_confidence"])
-        steps, results = gate.decide(json.loads((ml / "processing/report/evaluation.json").read_text()))
+        train, evaluate, _ = definition.build("bucket", "data", "training", "serving", "role", "group")["Steps"]
+        say(run_step(train, images["training"], work))
+        run_step(evaluate, images["training"], work)
+        steps, results = gate.decide(json.loads((work / "report/evaluation.json").read_text()))
         criteria_table(results)
         say(f"Next pipeline step: {', '.join(steps)}")
 
+        with tarfile.open(work / "model/model.tar.gz") as archive:  # SageMaker unpacks it for the endpoint
+            archive.extractall(work / "live", filter="data")
         container = docker("run", "--rm", "--detach", "--read-only", "--publish", "127.0.0.1::8080",
-                           "-v", f"{ml / 'model'}:/opt/ml/model:ro", images["serving"], "serve")
+                           "-v", f"{work / 'live'}:/opt/ml/model:ro", images["serving"], "serve")
         try:
             address = "http://" + docker("port", container, "8080").splitlines()[0]
             wait_until_ready(address, container)

@@ -1,6 +1,7 @@
 """Start the real server on a free port and call it the way SageMaker does."""
 
 import json
+import tarfile
 import threading
 import urllib.error
 import urllib.request
@@ -17,7 +18,8 @@ from conftest import ROOT
 def url(tmp_path_factory):
     import joblib
     folder = tmp_path_factory.mktemp("model")
-    train.train(ROOT / "data/requests.csv", folder, "v-test", 8)
+    with tarfile.open(train.train(ROOT / "data/requests.csv", folder, "v-test", 8)) as archive:
+        archive.extractall(folder, filter="data")
     server = ThreadingHTTPServer(("127.0.0.1", 0), serve.Handler)
     server.model, server.version = joblib.load(folder / "model.joblib"), "v-test"
     threading.Thread(target=server.serve_forever, daemon=True).start()

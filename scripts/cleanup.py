@@ -57,7 +57,7 @@ def main():
             aws("sagemaker").delete_model_package(ModelPackageName=package["ModelPackageArn"])
         boto3.resource("s3").Bucket(base["Bucket"]).object_versions.delete()
         delete_stack("foundation")
-    say("Everything this project created is gone. Training logs stay in CloudWatch under /aws/sagemaker.")
+    say("Everything this project created is gone. Job logs stay in CloudWatch under /aws/sagemaker.")
 
 
 if __name__ == "__main__":

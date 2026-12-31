@@ -15,8 +15,7 @@ DATA = ROOT / "data/requests.csv"
 
 
 def candidate(folder, max_sentences):
-    train.train(DATA, folder, "test", max_sentences)
-    return evaluate.evaluate(train.package(folder), DATA, review_below=0.45)
+    return evaluate.evaluate(train.train(DATA, folder, "test", max_sentences), DATA, review_below=0.55)
 
 
 @pytest.fixture(scope="module")

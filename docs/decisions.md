@@ -8,6 +8,7 @@
 |---|---|
 | Our own classifier routes; the foundation model only writes | Routing can be measured, gated and rolled back, and it does not follow instructions hidden in a message |
 | TF-IDF with logistic regression | Trains in seconds on a CPU, passes every criterion and suits a set of 480 sentences |
+| Training runs as a processing job | New accounts may not start CPU training jobs. The container and model are the same |
 | SageMaker serverless endpoint | Costs nothing while idle. The price is a slow first call, which the desk allows for |
 | Two workflows with two AWS roles | Building cannot deploy, deploying cannot train, and neither can approve a model |
 | IAM-signed API in front of Lambda | Only known callers get in, and they never touch the model endpoint directly |
