@@ -97,7 +97,7 @@ python demo/server.py                                                  # then op
 
 **See the runs in SageMaker Studio** (optional): `python scripts/open_studio.py` prints a link to a view-only workspace with the pipeline graph and the model registry.
 
-**Roll back** by deploying an earlier approved version: `gh workflow run model-deploy.yml -f version=1`.
+**Roll back** by deploying an earlier approved version: `gh workflow run model-deploy.yml -f version=1`. The current version keeps answering until the earlier one is ready ([test](docs/evidence/rollback.txt)).
 
 **Clean up** with `python scripts/cleanup.py --delete`. Nothing here runs by the hour, so the cost is a few cents for each pipeline run and a fraction of a cent for each request.
 

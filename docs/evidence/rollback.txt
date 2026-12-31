@@ -1,0 +1,52 @@
+Rollback test on 31 December 2026 (times are Sri Lanka time)
+
+Both steps used the Deploy model workflow. The registry gives every version a number, and both versions were approved.
+
+--- 1. Release version 2 (main-5)
+https://github.com/j-sathurjan/agency-request-desk/actions/runs/52959955602
+
+Version 2 (main-5) is Approved
+Live now: v1
+agency-request-desk-serving: UPDATE_IN_PROGRESS (1s)
+agency-request-desk-serving: UPDATE_COMPLETE (453s)
+Live check: registry version 2, endpoint reports main-5, 10/10 known requests correct -> healthy
+Released main-5
+
+--- 2. Roll back to version 1 (v1)
+https://github.com/j-sathurjan/agency-request-desk/actions/runs/52961139124
+
+Version 1 (v1) is Approved
+Live now: main-5
+agency-request-desk-serving: UPDATE_IN_PROGRESS (1s)
+agency-request-desk-serving: UPDATE_COMPLETE_CLEANUP_IN_PROGRESS (118s)
+agency-request-desk-serving: UPDATE_COMPLETE (123s)
+Live check: registry version 1, endpoint reports v1, 10/10 known requests correct -> healthy
+Released v1
+
+--- 3. Did the live model keep answering?
+One request was sent to the endpoint about every four seconds during both changes.
+
+Release of main-5: 122 requests, 0 failed
+  17:25:18  first answer from v1
+  17:32:26  first answer from main-5
+Rollback to v1: 64 requests, 0 failed
+  17:33:11  first answer from main-5
+  17:36:19  first answer from v1
+
+--- 4. The live model after the rollback (scripts/call_endpoint.py)
+Live model            registry version 1, release v1, Approved
+Approval              Meets every release criterion; paid ads is close to its limit
+Request               Our Google Ads campaign spent the whole budget by noon and we got no leads.
+Without credentials   403 {"message":"Missing Authentication Token"}
+Signed request        200 {
+  "team": "paid_ads",
+  "confidence": 0.9981,
+  "scores": {
+    "billing": 0.0005,
+    "content_seo": 0.0011,
+    "design": 0.0002,
+    "paid_ads": 0.9981,
+    "web_support": 0.0001
+  },
+  "modelVersion": "v1"
+}

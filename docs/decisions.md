@@ -36,4 +36,4 @@ A model is registered only if it meets all five criteria on unseen sentences: 20
 
 **Automatic.** After each release the workflow asks the live endpoint ten known questions. It must report the new version and get at least nine right. Otherwise the previous version is deployed again and checked the same way.
 
-**By hand.** Run *Deploy model* with the number of an earlier approved version. To verify it, run `scripts/call_endpoint.py`, which shows the registry version behind the endpoint and the version the model itself reports. Both must be the earlier one.
+**By hand.** Run *Deploy model* with the number of an earlier approved version. The same questions check it, and `scripts/call_endpoint.py` shows the live registry version and the version the model itself reports. Both must be the earlier one. Tested on 31 December 2026: version 2 went back to version 1 in three minutes, and every request sent meanwhile was answered.

@@ -8,10 +8,10 @@ Everything here comes from the running system in AWS (`us-east-1`) on 31 Decembe
 |---|---|
 | Automated cloud ML pipeline | [Every run, step by step, with its scores](pipeline-runs.txt), the [pipeline graph of v1](pipeline-v1-registered.png) and the [workflow run that started it](https://github.com/j-sathurjan/agency-request-desk/actions/runs/52946038588) |
 | Registration gate and failure test | [Local test](local-gate-test.txt): the weak model fails four of five criteria, the full model passes all five. The same weak model in AWS: [graph](pipeline-weak-model-rejected.png), [workflow run](https://github.com/j-sathurjan/agency-request-desk/actions/runs/52946054387) |
-| Registry, versioning and approval | [Versions, status and reasons](model-registry.txt), the [registry in SageMaker Studio](registry-versions.png), and [proof that no workflow can approve a model](role-permissions.txt) |
+| Registry, versioning and approval | [Versions, status and reasons](model-registry.txt), the [registry in SageMaker Studio](registry-versions.png) while version 2 was still waiting for approval, and [proof that no workflow can approve a model](role-permissions.txt) |
 | Separate deployment workflow | [Release of v1](https://github.com/j-sathurjan/agency-request-desk/actions/runs/52954004910) after approval, and the [same workflow refusing v1](https://github.com/j-sathurjan/agency-request-desk/actions/runs/52946895767) before it was approved |
 | Authenticated inference and verification | [Live model](live-model.txt): 403 without credentials, 200 with a signature. The registry and the model itself both say v1 |
-| Rollback | [Decision note](../decisions.md#rollback). A rollback is the same workflow with an earlier version number |
+| Rollback | [Rollback test](rollback.txt): version 2 was released, then the [same workflow](https://github.com/j-sathurjan/agency-request-desk/actions/runs/52961139124) put version 1 back. The live check passed, and none of the requests sent during the change failed. The [decision note](../decisions.md#rollback) explains the method |
 
 ## Foundation model
 
@@ -20,7 +20,7 @@ All of these are in [request-desk.txt](request-desk.txt), which holds the full a
 | Criterion | What shows it |
 |---|---|
 | Output validation | `unsafe-promise`: a note that promises a refund and contains a phone number is rejected. `tests/test_desk.py` tries 12 other bad notes |
-| Sensitive data | `normal-request`: the models were given `{NAME}`, `{PHONE}` and `{EMAIL}`. The stored record and the log line below it hold no personal details either |
+| Sensitive data | `normal-request`: our code masked the name, phone number and email address, so the models were given `{NAME}`, `{PHONE}` and `{EMAIL}`. `name-and-address`: the guardrail masked details that our code cannot recognise. The stored record and the log line at the end of the file hold no personal details either |
 | Output safety and guardrails | `abusive-reply`: the guardrail blocks an insult that passed our own rules. `prompt-attack`: blocked before any model sees it |
 | Dependency failures | `foundation-model-down` and `routing-model-down` are drills that call a service that does not exist. [A real outage](real-outage.txt) happened too, and the request still reached its team |
 
